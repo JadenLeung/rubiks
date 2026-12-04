@@ -6281,7 +6281,7 @@ function blindmode() {
 		setDisplay("none", ["overlay", "keymap", "slider_div", "speed", "input2", "wannapeek"]);
 		setDisplay("block", ["b_win", "b_start","m_high"]);
 		hideGameHigh();
-		toggleBlind(false);
+		toggleBlind(false, false);
 		getEl("b_win").innerHTML = "You did it! You solved the cube in " + peeks + " peek" + (peeks == 1 ? "." : "s. <br> Play again?");
 		setScore("blind" + (DIM == 50 ? "3x3" : "2x2"), peeks, true);
 	}
@@ -14770,8 +14770,13 @@ Sand	8.28	1
 // L D F' L' R U' F' B F L' B2 U' D' R' F' D L' B2 (was 48, 71)
 // R' F2 D U2 F2 D' R L2 U R B2 U L U' R' (was 41, 56)
 
-//WORLD RECORD ME SOLVE SCRAMBLES
+//WORLD RECORD ME SOLVE SCRAMBLES (Virtual)
 // L D2 D' L R R D2 U2 B2 F2 U2 L2 F' B' L' L B' R2 (9.72)
+
+// WORLD RECORD ME SOLVE SCRAMBLES (Physical)
+// F' U2 F' D2 U2 F' R2 B' R2 D2 L' D2 U' L D2 B L U2 B' U' (8.53)
+
+
 //WORLD RECORD SCRAMBLES 2x2
 //L' R B L' D L R' U F' B L R' F U L F' B' F R2 (4)
 /*
