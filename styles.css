@@ -801,6 +801,9 @@ button:hover {
     .hidethin {
         display: none;
     }
+    #old_site_link {
+        display: none !important;
+    }
     .hidethinline {
         display: none;
     }
