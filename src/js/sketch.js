@@ -7086,6 +7086,9 @@ function reCam()
 	rotateIt();
 }
 function setBlackInterior() {
+	if (custom == 1) {
+		return;
+	}
 	const sides = ["left", "right", "bottom", "top", "front", "back"];
 	for (let i = 0; i < SIZE * SIZE * SIZE; ++i) {
 		sides.forEach((side) => {
@@ -10000,7 +10003,7 @@ p.keyPressed = (event) => {
 		return;
 	}
 	if(p.keyCode == 16){ //shift
-		console.log(MINIMODE);
+		console.log(MODE, MINIMODE);
 		// socket.emit("debug");
 	}
 	if(p.keyCode == 9){ //tab
