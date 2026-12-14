@@ -331,8 +331,16 @@ if (isAppleDevice) {
 				f2lPairing = (!isNaN(f2l) && !isNaN(side)) ? f2l - side : NaN;
 				f2lPairingMoves = (!isNaN(f2lMoves) && !isNaN(sideMoves)) ? f2lMoves - sideMoves : NaN;
 			}
-			const ollSegment = (!isNaN(oll) && !isNaN(f2l)) ? oll - f2l : NaN;
-			const ollSegmentMoves = (!isNaN(ollMoves) && !isNaN(f2lMoves)) ? ollMoves - f2lMoves : NaN;
+			// If the OLL checkpoint was never recorded (stat.oll missing), both OLL
+			// and PLL would show N/A. In that case treat the whole last layer as the
+			// OLL segment: total time/moves minus F2L.
+			const ollMissing = isNaN(oll);
+			const ollSegment = ollMissing
+				? ((!isNaN(totalTime) && !isNaN(f2l)) ? totalTime - f2l : NaN)
+				: (oll - f2l);
+			const ollSegmentMoves = ollMissing
+				? ((!isNaN(totalMoves) && !isNaN(f2lMoves)) ? totalMoves - f2lMoves : NaN)
+				: ((!isNaN(ollMoves) && !isNaN(f2lMoves)) ? ollMoves - f2lMoves : NaN);
 			const pllSegment = (!isNaN(totalTime) && !isNaN(oll)) ? totalTime - oll : NaN;
 			const pllSegmentMoves = (!isNaN(totalMoves) && !isNaN(ollMoves)) ? totalMoves - ollMoves : NaN;
 
