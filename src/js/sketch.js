@@ -433,6 +433,8 @@ export default function (p) {
 	let movesarr = [];
 	let prevMovesArrLength = 0;
 	let manualTurning = false;
+	let manualQueue = [];
+	let manualSeq = 0;
 	let solvedata = [];
 	let savesetup = [];
 	let savebandage = [];
@@ -3874,8 +3876,8 @@ function inputPressed(move)
 {
 	redo = [];
 	if(customb > 0 && move[0] != "y" && move[0] != "x") return;
-	if (isAnimating()) {
-		finishAnimating();
+	if (isAnimating() || manualTurning) {
+		flushManualTurn();
 	}
 	if(move[0] == "y" && customb == 1 && rotationz != 0) return;
 	if(move[0] == "x" && customb == 1 && rotationx != 0) return;
@@ -8733,6 +8735,52 @@ function finishAnimating() {
 		CUBE[i].anim_angle = false;
 	}
 }
+// Instantly finish the in-progress manual turn: commit the currently animating
+// move, then apply any remaining queued moves of the same manual sequence
+// (e.g. the second turn of a shift/double turn) without animating, so an
+// interrupting keypress never cuts them off.
+function flushManualTurn() {
+	finishAnimating();
+	if (!manualTurning) return;
+	const remaining = manualQueue;
+	manualQueue = [];
+	manualTurning = false;
+	manualSeq++; // invalidate any pending continuation of the flushed sequence
+	for (let move of remaining) {
+		applyManualMoveInstant(move, true);
+	}
+}
+// Applies a single manual move with the same bookkeeping multiple() does,
+// then snaps its animation to completion.
+function applyManualMoveInstant(move, timed) {
+	canMan = false;
+	if (!getMove(MAXX, CUBYESIZE, SIZE).hasOwnProperty(move) && !["x", "y", "z"].includes(move[0])) {
+		return;
+	}
+	const adjusted = adjustMove(move);
+	if (adjusted === false) {
+		return;
+	}
+	move = adjusted;
+	notation(move, timed);
+	let bad = -1;
+	if (undo.length > 0) {
+		bad = move.slice(-1) == "'" ? move.substring(0, move.length - 1) : move + "'";
+	}
+	if (timer.isRunning && MODE != "moves") {
+		moves++;
+	} else if (MODE == "moves") {
+		if (undo[undo.length - 2] == bad) {
+			undo.pop();
+			undo.pop();
+			if (!["x", "y", "z"].includes(move[0])) moves--;
+		} else {
+			if (!["x", "y", "z"].includes(move[0])) moves++;
+		}
+	}
+	finishAnimating();
+	canMan = true;
+}
 function blinded() {
 	return bstep == 2 || (mastep > 0 && ma_data.type == "blind" && mastep % 2 == 1);
 }
@@ -10031,8 +10079,8 @@ p.keyPressed = (event) => {
 	}
 	if(canMan == true || manualTurning)
 	{
-		if (isAnimating()) {
-			finishAnimating();
+		if (isAnimating() || manualTurning) {
+			flushManualTurn();
 		}
 		manualTurning = false;
 		canMan = true;
@@ -10260,7 +10308,10 @@ function adjustMove(move) {
 function multiple(nb, timed, use = "default") {
 	if (nb === 0 && use === "default" && timed) {
 		manualTurning = true;
+		manualQueue = [];
+		manualSeq++;
 	}
+	const seq = manualSeq;
 	if (nb < arr.length) {
 		canMan = false;
 		timer.inspection = false;
@@ -10276,6 +10327,9 @@ function multiple(nb, timed, use = "default") {
 			return;
 		}
 		notation(arr[nb], timed);
+		if (manualTurning) {
+			manualQueue = arr.slice(nb + 1);
+		}
 		if (["default", "testalg"].includes(use)) {
 			let bad = -1;
 			if(undo.length > 0)
@@ -10303,11 +10357,17 @@ function multiple(nb, timed, use = "default") {
 				}
 			}
 		}
-		waitForCondition(multiple.bind(null, nb + 1, timed, use), use);
+		waitForCondition(() => {
+			if (timed && use === "default" && seq !== manualSeq) {
+				return; // this manual sequence was interrupted/flushed; stop.
+			}
+			multiple(nb + 1, timed, use);
+		}, use);
 	}
 	else
 	{
 		manualTurning = false;
+		manualQueue = [];
 		shuffling = false;
 		if (isSolved() && numshuffle < 5 && use.includes("scramble") && ((["1x2x3", "1x2x2", "sandwich2x2", "cuboid"].includes(DIM)) || MODE == "competing")) {
 			shuffleCube(true);
