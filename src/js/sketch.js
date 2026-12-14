@@ -10003,7 +10003,7 @@ p.keyPressed = (event) => {
 		return;
 	}
 	if(p.keyCode == 16){ //shift
-		console.log(MODE, MINIMODE);
+		console.log(solvedata);
 		// socket.emit("debug");
 	}
 	if(p.keyCode == 9){ //tab
@@ -14856,6 +14856,8 @@ Sand	8.28	1
 
 //WORLD RECORD ME SOLVE SCRAMBLES (Virtual)
 // L D2 D' L R R D2 U2 B2 F2 U2 L2 F' B' L' L B' R2 (9.72)
+// L2 F' U2 R2 B2 D2 R2 B' L U' L2 F2 R B' L F2 R2 F2 D' R' (8.02) 
+// 		[scramble w/ green on top. Should get an XX cross + PLL skip]
 
 // WORLD RECORD ME SOLVE SCRAMBLES (Physical)
 // F' U2 F' D2 U2 F' R2 B' R2 D2 L' D2 U' L D2 B L U2 B' U' (8.53)
