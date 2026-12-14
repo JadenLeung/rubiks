@@ -432,6 +432,7 @@ export default function (p) {
 	let mo5 = [];
 	let movesarr = [];
 	let prevMovesArrLength = 0;
+	let manualTurning = false;
 	let solvedata = [];
 	let savesetup = [];
 	let savebandage = [];
@@ -3873,10 +3874,8 @@ function inputPressed(move)
 {
 	redo = [];
 	if(customb > 0 && move[0] != "y" && move[0] != "x") return;
-	for (let i = 0; i < SIZE * SIZE * SIZE; i++) {
-		if (CUBE[i].animating()) {
-			return;
-		}
+	if (isAnimating()) {
+		finishAnimating();
 	}
 	if(move[0] == "y" && customb == 1 && rotationz != 0) return;
 	if(move[0] == "x" && customb == 1 && rotationx != 0) return;
@@ -3896,8 +3895,10 @@ function inputPressed(move)
 		rotationz--;
         if(rotationz == -1) rotationz = 3;
 	}
-	if(canMan)
+	if(canMan || manualTurning)
 	{
+		manualTurning = false;
+		canMan = true;
 		arr = [move];
 		if(INPUT.value() == "Double Turns")
 			arr.push(arr[0]);
@@ -8716,6 +8717,22 @@ function isAnimating() {
 	}
 	return false;
 }
+// Instantly complete any in-progress turn animation by committing the move
+// and clearing the animation state, so a new turn can start right away.
+function finishAnimating() {
+	for (let i = 0; i < SIZE * SIZE * SIZE; i++) {
+		if (!CUBE[i].animating()) continue;
+		if (CUBE[i].anim_axis === 'x') {
+			moveX(CUBE[i].row, CUBE[i].dir);
+		} else if (CUBE[i].anim_axis === 'y') {
+			moveY(CUBE[i].row, CUBE[i].dir);
+		} else {
+			moveZ(CUBE[i].row, CUBE[i].dir);
+		}
+		CUBE[i].anim_axis = false;
+		CUBE[i].anim_angle = false;
+	}
+}
 function blinded() {
 	return bstep == 2 || (mastep > 0 && ma_data.type == "blind" && mastep % 2 == 1);
 }
@@ -9623,7 +9640,7 @@ function animateRotate(axis, dir) {
 	for (let i = -MAXX; i <= MAXX; i+= CUBYESIZE) {
 		rows.push(i);
 	}
-	if (isAnimating()) return;
+	if (isAnimating()) finishAnimating();
 	let sum = 0;
 	for(let i = 0; i < 27; i++)
 	{
@@ -9658,7 +9675,7 @@ function animate(axis, rows, dir, timed, bcheck = true) {
 	displayAverage();
 	rows = rows.sort((a, b) => a - b);
 	
-	if(isAnimating()) return false;
+	if(isAnimating()) finishAnimating();
 	if (blinded() || (MODE == "competing" && competedata.data.type == "teamblind" 
 		&& moves == 0 && competedata.data.blinded == socket.id && !isShuffling)) {
 		toggleBlind(true);
@@ -10012,15 +10029,15 @@ p.keyPressed = (event) => {
 		inp.elt.focus();
 		return;
 	}
-	if(canMan == true)
+	if(canMan == true || manualTurning)
 	{
+		if (isAnimating()) {
+			finishAnimating();
+		}
+		manualTurning = false;
+		canMan = true;
 		setLayout();
 		
-		for (let i = 0; i < SIZE * SIZE * SIZE; i++) {
-			if (CUBE[i].animating()) {
-				return;
-			}
-		}
 		let mid = mids[SIZE];
 		let setup = [CUBE[mid].x, CUBE[mid].y, CUBE[mid].z];
 
@@ -10181,7 +10198,7 @@ p.keyPressed = (event) => {
 			}
 			break;
 		}
-		if ((keyMoveMap.shifted[p.key.toLowerCase()] || keyMoveMap.unshifted[p.key.toLowerCase()]) && arr.length > 0 && !isAnimating()) {
+		if ((keyMoveMap.shifted[p.key.toLowerCase()] || keyMoveMap.unshifted[p.key.toLowerCase()]) && arr.length > 0) {
 			multiple(0, true);
 		}
 	}
@@ -10241,6 +10258,9 @@ function adjustMove(move) {
 	return move;
 }
 function multiple(nb, timed, use = "default") {
+	if (nb === 0 && use === "default" && timed) {
+		manualTurning = true;
+	}
 	if (nb < arr.length) {
 		canMan = false;
 		timer.inspection = false;
@@ -10287,6 +10307,7 @@ function multiple(nb, timed, use = "default") {
 	}
 	else
 	{
+		manualTurning = false;
 		shuffling = false;
 		if (isSolved() && numshuffle < 5 && use.includes("scramble") && ((["1x2x3", "1x2x2", "sandwich2x2", "cuboid"].includes(DIM)) || MODE == "competing")) {
 			shuffleCube(true);
