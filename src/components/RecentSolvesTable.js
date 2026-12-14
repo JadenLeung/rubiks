@@ -44,6 +44,43 @@ function sortKey(value) {
 	return Number(value);
 }
 
+// True when a value is a usable (finite) number. DNF / undefined / null / N/A
+// are not, and are skipped when tracking the running best.
+function isValidValue(value) {
+	return !(value === undefined || value === null || value === "DNF" || value === "N/A" || isNaN(value));
+}
+
+// Given a chronological series of values, return a Set of the indices that were
+// a "running best" at the moment they occurred: strictly lower than every
+// earlier valid value in the series. The first valid value always qualifies.
+// Invalid values (DNF, etc.) are skipped and never count as a best.
+function buildRunningBestSet(values) {
+	const best = new Set();
+	let record = Infinity;
+	for (let i = 0; i < values.length; i++) {
+		if (!isValidValue(values[i])) continue;
+		const n = Number(values[i]);
+		if (n < record) {
+			record = n;
+			best.add(i);
+		}
+	}
+	return best;
+}
+
+// Apply a solid green highlight to a table cell's text, used to mark a
+// running-best value. Wraps the text in a span so the cell's own `color`
+// (which the table border inherits via currentColor) stays unchanged.
+function highlightBest(cell) {
+	const text = cell.textContent;
+	cell.textContent = '';
+	const span = document.createElement('span');
+	span.textContent = text;
+	span.style.color = '#2ecc40';
+	span.style.fontWeight = 'bold';
+	cell.appendChild(span);
+}
+
 // Build the display order (array of chronological data indices) for the given
 // solve count. Identity order unless a sort column is active. Best value last.
 function buildDisplayOrder(count, mo5, movesarr) {
@@ -801,6 +838,21 @@ export function updateRecentSolvesTable(MODE, mo5, movesarr, MINIMODE, keymapSho
 		const displayOrder = useSort
 			? buildDisplayOrder(recentTimes.length, mo5, movesarr)
 			: Array.from({ length: recentTimes.length }, (_, i) => i);
+
+		// Running-best sets (chronological indices that set a new record at the
+		// time they happened) for each column. Only meaningful in the normal
+		// per-solve numeric case, not in competing/group modes. These mark the
+		// cells to paint green.
+		const markBest = !isCompeting && !isGroupMode;
+		let bestTimeSet = new Set(), bestMovesSet = new Set(), bestAo5Set = new Set(), bestAo12Set = new Set();
+		if (markBest) {
+			bestTimeSet = buildRunningBestSet(mo5);
+			bestMovesSet = buildRunningBestSet(movesarr);
+			const ao5Series = mo5.map((_, i) => computeAo5At(mo5, i + 1));
+			const ao12Series = mo5.map((_, i) => computeAo12At(mo5, i + 1));
+			bestAo5Set = buildRunningBestSet(ao5Series);
+			bestAo12Set = buildRunningBestSet(ao12Series);
+		}
 		
 		// Create rows
 		for (let i = 0; i < totalRows; i++) {
@@ -858,6 +910,7 @@ export function updateRecentSolvesTable(MODE, mo5, movesarr, MINIMODE, keymapSho
 					cellTime.textContent = recentTimes[dataIndex] === undefined ? '' : (recentTimes[dataIndex] + (recentTimes[dataIndex] == "DNF" ? "" : 's'));
 				} else {
 					cellTime.textContent = recentTimes[dataIndex] + (recentTimes[dataIndex] == "DNF" ? "" : 's');
+					if (markBest && bestTimeSet.has(dataIndex)) highlightBest(cellTime);
 				}
 			
 			// Moves/Opponent column (show for competing or when showMoves is true)
@@ -867,6 +920,7 @@ export function updateRecentSolvesTable(MODE, mo5, movesarr, MINIMODE, keymapSho
 					cellMoves.textContent = recentMoves[dataIndex] === undefined ? '' : (recentMoves[dataIndex] + (recentMoves[dataIndex] == "DNF" ? "" : 's'));
 				} else {
 					cellMoves.textContent = recentMoves[dataIndex] || 'N/A';
+					if (markBest && recentMoves[dataIndex] && bestMovesSet.has(dataIndex)) highlightBest(cellMoves);
 				}
 			}			
 			// Ao5 column - calculate Ao5 for current solve
@@ -886,6 +940,7 @@ export function updateRecentSolvesTable(MODE, mo5, movesarr, MINIMODE, keymapSho
 						const totalMiddle = middleTimes.reduce((a, b) => a + b, 0);
 						const ao5Value = Math.round((totalMiddle / middleTimes.length) * 100) / 100;
 						cellAo5.textContent = ao5Value + 's';
+						if (markBest && bestAo5Set.has(dataIndex)) highlightBest(cellAo5);
 					} else {
 						cellAo5.textContent = '';
 					}
@@ -911,6 +966,7 @@ export function updateRecentSolvesTable(MODE, mo5, movesarr, MINIMODE, keymapSho
 						const totalMiddle = middleTimes.reduce((a, b) => a + b, 0);
 						const ao12Value = Math.round((totalMiddle / middleTimes.length) * 100) / 100;
 						cellAo12.textContent = ao12Value + 's';
+						if (markBest && bestAo12Set.has(dataIndex)) highlightBest(cellAo12);
 					} else {
 						cellAo12.textContent = '';
 					}
