@@ -3407,13 +3407,17 @@ function change19(){
 	refreshButtons();
 	CUBE15.style('background-color', "#8ef5ee");
 }
-function switchCube(cubename, keepBandaged = true) {
-	if (keepBandaged) {
-		bandaged = [];
-	}
+function switchCube(cubename, keepBandaged = false) {
+	const prevbandaged = structuredClone(bandaged);
 	CUBEMAP[cubename]();
 	CUBENAME = cubename;
 	PRACTICE_SEL.value(cubename);
+
+	if (keepBandaged) {
+		bandaged = structuredClone(prevbandaged);
+	} else {
+		bandaged = [];
+	}
 }
 function switchCuboid(cubename, b) {
 	const dimarr = getCuboidDims(cubename);
@@ -3983,7 +3987,7 @@ function CustomBandage(){
 	doneBandage();
 	modeData("custombandage");
 	ban9();
-	switchCube(BANDAGE_SELECT.value(), false);
+	switchCube(BANDAGE_SELECT.value(), true);
 }
 function CustomGlow() {
 	custom = 2;
