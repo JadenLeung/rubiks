@@ -4268,6 +4268,7 @@ function cubemode()
 	regular(true);
 	reSetup();
 	MODE = "cube";
+	setOldSiteLinkVisible(false);
 	setDisplay("none", ["settings", "solve", "type3", "custom2", "custom4"]);
 	setDisplay("block", ["scram", "input", "allmodes", "modarrow", "cube"]);
 	setDisplay("inline", ["home"]);
@@ -7024,6 +7025,11 @@ function setSettings(obj) {
 	if (obj.m_4 != "none") localStorage.m_4 = obj.m_4;
 	else localStorage.removeItem("m_4")
 	if (MODE != "login") regular();
+}
+// The "Virtual Cube in 2022" link is hidden in cube mode and shown otherwise.
+function setOldSiteLinkVisible(visible) {
+	const el = getEl("old_site_link");
+	if (el) el.style.display = visible ? "block" : "none";
 }
 function setDisplay (display, ids) {
 	ids.forEach(id => {
