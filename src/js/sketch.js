@@ -7900,6 +7900,49 @@ if (localStorage.username && localStorage.username !== "signedout" && localStora
 		loadData(true, false, false);
 	}
 }
+
+
+function mergeChallengeData(userdata) {
+	const betterScore = (a, b) => {
+		const na = a === undefined || a === null || a === "DNF" || +a === -1 ? Infinity : +a;
+		const nb = b === undefined || b === null || b === "DNF" || +b === -1 ? Infinity : +b;
+		if (na === Infinity && nb === Infinity) return (a === "DNF" || b === "DNF") ? "DNF" : (a ?? b ?? -1);
+		return na <= nb ? a : b;
+	};
+
+	const groups = [
+		{ tag: "cdate",  scores: ["c_week"] },
+		{ tag: "cdate2", scores: ["c_day", "c_today"] },
+		{ tag: "cdate3", scores: ["c_day2", "c_today2"] },
+	];
+
+	groups.forEach(({ tag, scores }) => {
+		const localTag = localStorage[tag] == undefined ? -1 : +localStorage[tag];
+		const serverTag = userdata[tag] == undefined ? -1 : +userdata[tag];
+		if (serverTag > localTag) {
+			localStorage[tag] = userdata[tag];
+			scores.forEach((s) => { localStorage[s] = userdata[s]; });
+		} else if (serverTag === localTag) {
+			scores.forEach((s) => { localStorage[s] = betterScore(localStorage[s], userdata[s]); });
+		}
+	});
+
+	// best-this-week blobs: {week, score}, newer week wins, same week keeps lower score.
+	["c_day_bweek", "c_day2_bweek"].forEach((param) => {
+		const parse = (v) => {
+			if (!v || v === "null") return null;
+			try { return JSON.parse(v); } catch { return null; }
+		};
+		const local = parse(localStorage[param]);
+		const server = parse(userdata[param]);
+		if (!server) return;
+		if (!local || server.week > local.week ||
+			(server.week === local.week && +server.score < +local.score)) {
+			localStorage[param] = JSON.stringify(server);
+		}
+	});
+}
+
 async function loadData(times, userdata, showText=true) {
 	if (document.getElementById("logindesc").innerHTML == "" && showText) {
 		document.getElementById("logindesc").innerHTML = "Loading data...";
@@ -7935,10 +7978,7 @@ async function loadData(times, userdata, showText=true) {
 				localStorage[param] = userdata[param];
 			}
 		})
-		params = ["c_today", "c_today2", "c_week", "c_day", "c_day2", "cdate", "cdate2","cdate3", "c_day_bweek", "c_day2_bweek"];
-		params.forEach((param) => {
-				localStorage[param] = userdata[param];
-		})
+		mergeChallengeData(userdata);
 	}
 
 	if (showText) {
