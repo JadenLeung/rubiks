@@ -412,7 +412,7 @@ export default function (p) {
 	let RIGHTMOD;
 	let LEFTBAN, RIGHTBAN;
 	let modnum = 0;
-	let CUSTOM, CUSTOM2, CUSTOMGLOW;
+	let CUSTOM, CUSTOM2, CUSTOMGLOW, CUSTOMCUBOID;
 	let ADDBANDAGE, VIEWBANDAGE;
 	let customb = 0;
 	let bandaged2 = [];
@@ -1277,6 +1277,7 @@ p.setup = () => {
 		custom3: cubemode.bind(null, 0),
 		custom5: cubemode.bind(null, 0),
 		customglowback: cubemode.bind(null, 0),
+		customcuboidback: cubemode.bind(null, 0),
 	}
 	Object.keys(backbuttons).forEach(id => {
 		placeBackButton(id, backbuttons[id]);
@@ -1500,6 +1501,9 @@ p.setup = () => {
 
 	CUSTOMGLOW = p.createButton('Custom Glow');
 	setButton(CUSTOMGLOW, "customglowbutton", 'btn btn-primary', allcubestyle, CustomGlow.bind(null, 0));
+	
+	CUSTOMCUBOID = p.createButton('Custom Cuboid');
+	setButton(CUSTOMCUBOID, "customcuboidbutton", 'btn btn-primary', allcubestyle, CustomCuboid.bind(null, 0));
 	
 	RESET = p.createButton('Reset');
 	setButton(RESET, "reset_div", bstyle, '', reSetup.bind(null, 0));
@@ -3419,7 +3423,7 @@ function switchCube(cubename, keepBandaged = false) {
 		bandaged = [];
 	}
 }
-function switchCuboid(cubename, b) {
+function switchCuboid(cubename) {
 	const dimarr = getCuboidDims(cubename);
 	if (dimarr.every(x => x == 2)) {
 		switchCube("2x2");
@@ -3997,6 +4001,18 @@ function CustomGlow() {
 	SCRAM.value("Normal");
 	setCustomGlow();
 }
+function CustomCuboid() {
+	setDisplay("none", ["allmodes", "cube", "modarrow", "custom2", "okban", "leftban", "rightban"]);
+	setDisplay("block", ["customcuboid"]);
+	INPUT.value("Normal");
+	SCRAM.value("Normal");
+	setCustomCuboid();
+}
+function setCustomCuboid() {
+	let cubename = getEl("cuboid_dim_x").value + "x" + getEl("cuboid_dim_y").value + "x" + getEl("cuboid_dim_z").value;
+	switchCuboid(cubename);
+	reSetup();
+}
 function setCustomGlow() {
 	let cubename = getEl("dim_x").value + "x" + getEl("dim_y").value + "x" + getEl("dim_z").value;
 	switchCuboid(cubename);
@@ -4186,7 +4202,7 @@ function regular(nocustom){
 		"send-btn", "ss_container", "com_teamblind_div", "competeswitch", "compete_group_container", "peek_container", "blind2",
 		"race_instruct_div", "r_iframe", "r_sliders", "r_physical", "botestimate", "blinddesc", "practice_container", "advanced_container", "suggest_container",
 		"deleteban", "compete_select", "competerestore", "suggest_text", "practiceskip", "keyboard1", "keyboard2", "keyboardtitle2", "keyboard_header",
-		"custom-dialog", "custom-dialog-backdrop", "times_par", "moves_par", "customglow", "wannapeek", "ma_highscores", "show_marathon", "question", "ID1"]);
+		"custom-dialog", "custom-dialog-backdrop", "times_par", "moves_par", "customglow", "customcuboid", "wannapeek", "ma_highscores", "show_marathon", "question", "ID1"]);
 	setInnerHTML(["s_INSTRUCT", "s_instruct", "s_instruct2", "s_RACE3", "s_difficulty", "l_message", "lobby_warn", "allmessages", "match_description", "compete_group_container","compete_difficulty"]);
 	[COMPETE_1V1, COMPETE_GROUP, COMPETE_TEAMBLIND].forEach((b) => b && b.style("backgroundColor", ""));
 	hideGameHigh();
@@ -12553,6 +12569,29 @@ Object.values(dimensionInputs).forEach(input => {
 			// Valid change - call setCustomGlow()
 			event.target.value = value;
 			setCustomGlow();
+		}
+	});
+});
+
+// Dimension input handlers for Custom Cuboid
+const cuboidDimensionInputs = {
+	x: document.getElementById('cuboid_dim_x'),
+	y: document.getElementById('cuboid_dim_y'),
+	z: document.getElementById('cuboid_dim_z')
+};
+
+Object.values(cuboidDimensionInputs).forEach(input => {
+	input.addEventListener('change', (event) => {
+		// Ensure only integer values 1-5 on blur/change
+		let value = parseInt(event.target.value);
+		
+		// If value is invalid, empty, or out of range, set to 3
+		if (isNaN(value) || value < 1 || value > 5) {
+			event.target.value = 3;
+		} else {
+			// Valid change - call setCustomCuboid()
+			event.target.value = value;
+			setCustomCuboid();
 		}
 	});
 });
