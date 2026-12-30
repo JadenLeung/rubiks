@@ -1346,11 +1346,15 @@ p.setup = () => {
 	const DEAFULT2 = p.createButton('Restore');
 	setButton(DEAFULT2, "select9", 'btn btn-light', 'font-size:15px; border-color: black;', bandageZero.bind(null, 0));
 
-	const RNG = p.createButton(String.fromCharCode(0x2684));
-	setButton(RNG, "rng", 'btn btn-light', 'font-size:15px; border-color: black;', changeRandom.bind(null, 0));
+	const RNG = p.createButton('');
+	setButton(RNG, "rng", 'btn btn-light', 'font-size:20px; line-height:1; border: 1px solid black; border-radius: 8px; padding: 6px 10px;', changeRandom.bind(null, 0));
+	RNG.html('<i class="bi bi-dice-5"></i>');
+	RNG.attribute('title', 'Randomize');
 
-	const RNG2 = p.createButton(String.fromCharCode(0x2684));
-	setButton(RNG2, "rng2", 'btn btn-light', 'font-size:15px; border-color: black;', randomBandage.bind(null, 0));
+	const RNG2 = p.createButton('');
+	setButton(RNG2, "rng2", 'btn btn-light', 'font-size:20px; line-height:1; border: 1px solid black; border-radius: 8px; padding: 6px 10px;', randomBandage.bind(null, 0));
+	RNG2.html('<i class="bi bi-dice-5"></i>');
+	RNG2.attribute('title', 'Randomize');
 
 	const CREATE_MATCH = p.createButton("Create Match");
 	setButton(CREATE_MATCH, "create_match", 'btn btn-primary', 'font-size: 25px; width: 180px;', createMatch);
