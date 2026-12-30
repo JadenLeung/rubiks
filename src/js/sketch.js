@@ -376,6 +376,7 @@ export default function (p) {
 	let s_savedim = 0;
 	let WINDOW = 0.9
 	let special = [false, 0.3, false, 0];
+	let cuboidColors = null;
 	let BACKGROUND_COLOR = "#e7e5ff"; //p.color(230,230,230);
 	let arr = [];
 	let plls = [];
@@ -395,6 +396,7 @@ export default function (p) {
 	let SEL, SEL2, SEL3, SEL4, SEL5, SEL6, SEL7, IDINPUT, GENERATE, SETTINGS, SWITCHER,
 		VOLUME, HOLLOW, TOPWHITE, TOPPLL, SOUND, KEYBOARD, FULLSCREEN, ALIGN, DARKMODE, BANDAGE_SELECT, SMOOTHBANDAGE, SWIPEROTATE,
 		BANDAGE_SLOT, CUSTOMSHIFT, PRACTICE_SEL, COMPETE_ADVANCED, COMPETE_INSPECTION;
+	let CUBOID_SEL = [];
 	let RESET, RESET2, RESET3, UNDO, REDO, SHUFFLE_BTN;
 	let SCRAM;
 	let INPUT2 = [];
@@ -918,6 +920,16 @@ p.setup = () => {
 	SEL6 = createColorSwatches(colors2); //back
 	SEL6.parent("select6")
 
+	// Custom Cuboid face-color swatches (Top, Left, Front, Right, Bottom, Back)
+	const cuboidFaceIds = ["cuboid_sel1", "cuboid_sel2", "cuboid_sel3", "cuboid_sel4", "cuboid_sel5", "cuboid_sel6"];
+	const cuboidFaceDefaults = ["blue", "orange", "white", "red", "green", "yellow"];
+	cuboidFaceIds.forEach((id, i) => {
+		CUBOID_SEL[i] = createColorSwatches(colors2);
+		CUBOID_SEL[i].parent(id);
+		CUBOID_SEL[i].selected(cuboidFaceDefaults[i]);
+		CUBOID_SEL[i].changed(() => setCustomCuboid());
+	});
+
 	INPUT = p.createSelect(); 
 	INPUT.parent("input")
 
@@ -1342,6 +1354,14 @@ p.setup = () => {
 
 	const DEFAULT = p.createButton('Restore');
 	setButton(DEFAULT, "select7", 'btn btn-light', 'font-size:15px; border-color: black;', changeZero.bind(null, 0));
+
+	const CUBOID_DEFAULT = p.createButton('Restore');
+	setButton(CUBOID_DEFAULT, "cuboid_restore", 'btn btn-light', 'font-size:15px; border-color: black;', cuboidZero.bind(null, 0));
+
+	const CUBOID_RNG = p.createButton('');
+	setButton(CUBOID_RNG, "cuboid_rng", 'btn btn-light', 'font-size:20px; line-height:1; border: 1px solid black; border-radius: 8px; padding: 6px 10px;', cuboidRandom.bind(null, 0));
+	CUBOID_RNG.html('<i class="bi bi-dice-5"></i>');
+	CUBOID_RNG.attribute('title', 'Randomize');
 
 	const DEAFULT2 = p.createButton('Restore');
 	setButton(DEAFULT2, "select9", 'btn btn-light', 'font-size:15px; border-color: black;', bandageZero.bind(null, 0));
@@ -2378,6 +2398,9 @@ function reSetup(rot) {
 	}
 	reCam();
 	setBlackInterior();
+	if (custom == 3) {
+		setCuboidFaceColors();
+	}
 	// setTimeout(() => setBlackInterior(), 100);
 }
 function to132(num) {
@@ -3408,6 +3431,7 @@ function change19(){
 	CUBE15.style('background-color', "#8ef5ee");
 }
 function switchCube(cubename, keepBandaged = false) {
+	cuboidColors = null;
 	const prevbandaged = structuredClone(bandaged);
 	CUBEMAP[cubename]();
 	CUBENAME = cubename;
@@ -3420,6 +3444,7 @@ function switchCube(cubename, keepBandaged = false) {
 	}
 }
 function switchCuboid(cubename) {
+	cuboidColors = null;
 	const dimarr = getCuboidDims(cubename);
 	if (dimarr.every(x => x == 2)) {
 		switchCube("2x2");
@@ -4053,15 +4078,59 @@ function CustomGlow() {
 	setCustomGlow();
 }
 function CustomCuboid() {
+	custom = 3;
+	// Default the face swatches to the current cube's actual colors, matching how
+	// Custom Shape (Custom()) derives its defaults rather than hardcoding.
+	const colormap = {"g":"green","b":"blue","r":"red","y":"yellow","w":"white","o":"orange","m":"magenta","k":"black"};
+	// CUBOID_SEL order: [Top, Left, Front, Right, Bottom, Back].
+	CUBOID_SEL[0].selected(colormap[topColor()]);                        // Top
+	CUBOID_SEL[1].selected(colormap[allcubies[12][3]]);                  // Left
+	CUBOID_SEL[2].selected(colormap[allcubies[16][0]]);                  // Front
+	CUBOID_SEL[3].selected(colormap[opposite[allcubies[12][3]]]);        // Right
+	CUBOID_SEL[4].selected(colormap[opposite[topColor()]]);              // Bottom
+	CUBOID_SEL[5].selected(colormap[opposite[allcubies[16][0]]]);        // Back
 	setDisplay("none", ["allmodes", "cube", "modarrow", "custom2", "okban", "leftban", "rightban"]);
 	setDisplay("block", ["customcuboid"]);
 	INPUT.value("Normal");
 	SCRAM.value("Normal");
 	setCustomCuboid();
 }
+// Restore the Custom Cuboid face swatches to the current cube's default colors,
+// mirroring changeZero() for Custom Shape, then re-render.
+function cuboidZero() {
+	const colormap = {"g":"green","b":"blue","r":"red","y":"yellow","w":"white","o":"orange","m":"magenta","k":"black"};
+	CUBOID_SEL[0].selected(colormap[topColor()]);                 // Top
+	CUBOID_SEL[1].selected(colormap[allcubies[12][3]]);           // Left
+	CUBOID_SEL[2].selected(colormap[allcubies[16][0]]);           // Front
+	CUBOID_SEL[3].selected(colormap[opposite[allcubies[12][3]]]); // Right
+	CUBOID_SEL[4].selected(colormap[opposite[topColor()]]);       // Bottom
+	CUBOID_SEL[5].selected(colormap[opposite[allcubies[16][0]]]); // Back
+	setCustomCuboid();
+}
+// Random Custom Cuboid colors: assign each face swatch a random palette color,
+// then re-render. Mirrors the color half of Custom Shape's changeRandom().
+function cuboidRandom() {
+	const colors = ["blue", "white", "red", "green", "yellow", "orange", "black", "magenta"];
+	for (let i = 0; i < CUBOID_SEL.length; i++) {
+		CUBOID_SEL[i].selected(colors[Math.floor(Math.random() * colors.length)]);
+	}
+	setCustomCuboid();
+}
 function setCustomCuboid() {
 	let cubename = getEl("cuboid_dim_x").value + "x" + getEl("cuboid_dim_y").value + "x" + getEl("cuboid_dim_z").value;
 	switchCuboid(cubename);
+	// Store the chosen face colors exactly as Custom Shape builds DIM[0..5]:
+	// [Top, Left, Front, Right, Bottom, Back] in swatch order. The Cuby applies
+	// these with the same indexing Custom Shape uses, so swatch->face mapping
+	// matches Custom Shape.
+	cuboidColors = [
+		CUBOID_SEL[0].value(), // DIM[0] (Top swatch)
+		CUBOID_SEL[1].value(), // DIM[1] (Left swatch)
+		CUBOID_SEL[2].value(), // DIM[2] (Front swatch)
+		CUBOID_SEL[3].value(), // DIM[3] (Right swatch)
+		CUBOID_SEL[4].value(), // DIM[4] (Bottom swatch)
+		CUBOID_SEL[5].value(), // DIM[5] (Back swatch)
+	];
 	reSetup();
 }
 function setCustomGlow() {
@@ -4191,6 +4260,7 @@ function trySave() {
 	}
 }
 function regular(nocustom){
+	cuboidColors = null;
 	modeData("normal");
 	if (!["normal"].includes(MODE) || ["settings"].includes(MINIMODE)) {
 		if (username != "signedout") {
@@ -4325,6 +4395,7 @@ function timedmode()
 function cubemode()
 {
 	custom = 0;
+	cuboidColors = null;
 	if(MODE == "speed" || MODE == "moves"){
 		ao5 = saveao5[0];
 		mo5 = saveao5[1];
@@ -7177,6 +7248,23 @@ function setBlackInterior() {
 			CUBE[i].innerside[side] = isInnerSide(i, side);
 		});
 	}		
+}
+function setCuboidFaceColors() {
+	if (!Array.isArray(cuboidColors)) return;
+	const faceOf = {
+		top:    cuboidColors[2],
+		bottom: cuboidColors[5],
+		front:  cuboidColors[3],
+		right:  cuboidColors[0],
+		back:   cuboidColors[1],
+		left:   cuboidColors[4],
+	};
+	for (let i = 0; i < SIZE * SIZE * SIZE; ++i) {
+		if (!CUBE[i]) continue;
+		["top", "bottom", "front", "back", "left", "right"].forEach((side) => {
+			CUBE[i].setFaceColor(Cuby.colors[faceOf[side]], side, true);
+		});
+	}
 }
 function updateScores() {
 	let modes = ["easy", "medium", "oll", "pll"];
@@ -13254,6 +13342,9 @@ function setLayout(){
 	
 }
 function getColorByCubyDir(cuby, dir) {
+	if (custom == 3) {
+		return CUBE[cuby][dir]?.levels;
+	}
 	return Cuby.getColor((CUBE[cuby]?.savecolors[dir]?.levels ?? CUBE[cuby][dir]?.levels))
 }
 function showCnvDiv() {

@@ -290,6 +290,7 @@ export default class Cuby {
       this.back = this.colors[size[1]];
       this.left = this.colors[size[4]];
     }
+
     if(Array.isArray(size) && size[0] == "adding")
     {
       console.log(6);
