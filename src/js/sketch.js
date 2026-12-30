@@ -2179,7 +2179,7 @@ setInterval(() => {
 	getEl("uppaint").style.opacity = colorindex == 0 ? 0.3 : 1;
 	getEl("downpaint").style.opacity = colorindex == 54 ? 0.3 : 1;
 	if (colorindex > 52) activeKeys.clear();
-	localStorage.bandaged3 = JSON.stringify(bandaged3);
+	persistBandaged3();
 	if (typeof bandaged3[BANDAGE_SELECT.value()] !== "object") {
 		bandaged3[BANDAGE_SELECT.value()] = {}; // Ensure it's an object
 	  }
@@ -2232,7 +2232,7 @@ setInterval(() => {
 		for (let i = 0; i < size * size * size; i++) {
 			saveshapemod[i] = CHECK[i].checked();
 		}
-		localStorage.saveshapemod = JSON.stringify({checkarr: saveshapemod, size: SEL7.value(), 
+		saveCustomMod("saveshapemod", {checkarr: saveshapemod, size: SEL7.value(), 
 			colors: [SEL.value(), SEL2.value(), SEL3.value(), SEL4.value(), SEL5.value(), SEL6.value()],
 			customshift : CUSTOMSHIFT.checked()});
 	}
@@ -4141,7 +4141,7 @@ function setCustomCuboid() {
 		CUBOID_SEL[4].value(), // DIM[4] (Bottom swatch)
 		CUBOID_SEL[5].value(), // DIM[5] (Back swatch)
 	];
-	localStorage.savecuboidmod = JSON.stringify({
+	saveCustomMod("savecuboidmod", {
 		dims: {
 			x: getEl("cuboid_dim_x").value,
 			y: getEl("cuboid_dim_y").value,
@@ -4158,7 +4158,7 @@ function setCustomGlow() {
 		CUBENAME = cubename + " " + GLOW_SELECT.value();
 	}
 	getEl("glow_instruct").innerHTML = glow_instruct_obj[GLOW_SELECT.value()];
-	localStorage.saveglowmod = JSON.stringify({
+	saveCustomMod("saveglowmod", {
 		dims: {
 			x: getEl("dim_x").value,
 			y: getEl("dim_y").value,
@@ -7155,6 +7155,57 @@ function movesmode()
 	VOLUME.position(cnv_div.offsetWidth-(document.getElementById("settings").style.display == "none"? 60 : 130), 5);
 	modeData("moves");
 }
+// Persist a customization blob to localStorage, stamping it with the current
+// time. The `modified` field lets loadData()/setSettings() keep whichever copy
+// (local or cloud) was changed most recently.
+function saveCustomMod(key, payload) {
+	payload.modified = Date.now();
+	localStorage[key] = JSON.stringify(payload);
+}
+
+// Parse a stored customization blob and return its `modified` timestamp, or 0
+// if missing/unparseable (treated as oldest so a timestamped copy always wins).
+function customModTime(raw) {
+	if (!raw || raw == "null") return 0;
+	try {
+		const parsed = JSON.parse(raw);
+		return typeof parsed?.modified == "number" ? parsed.modified : 0;
+	} catch (e) {
+		return 0;
+	}
+}
+
+// Decide whether the cloud copy of a customization should replace the local one.
+// Keep the newer copy; on a tie or when the cloud copy is absent, keep local.
+function cloudCustomWins(cloudRaw, localRaw) {
+	if (!cloudRaw || cloudRaw == "null") return false;
+	if (!localRaw || localRaw == "null") return true;
+	return customModTime(cloudRaw) > customModTime(localRaw);
+}
+
+// Persist the in-memory bandaged3 map. Called every frame, so only re-stamp
+// `modified` when the bandage content actually changed since the last write;
+// otherwise the timestamp would bump constantly and never reflect a real edit.
+function persistBandaged3() {
+	const contentOf = (obj) => {
+		const { modified, ...rest } = obj || {};
+		return JSON.stringify(rest);
+	};
+	let stored = {};
+	try {
+		stored = JSON.parse(localStorage.bandaged3 ?? "{}") || {};
+	} catch (e) {
+		stored = {};
+	}
+	if (contentOf(bandaged3) !== contentOf(stored)) {
+		bandaged3.modified = Date.now();
+	} else if (typeof stored.modified == "number") {
+		// Unchanged content: preserve the existing timestamp.
+		bandaged3.modified = stored.modified;
+	}
+	localStorage.bandaged3 = JSON.stringify(bandaged3);
+}
+
 function setSettings(obj) {
 	SPEED_SLIDER.value(obj.speed);
 	SPEED = obj.speed;
@@ -7168,17 +7219,17 @@ function setSettings(obj) {
 	let d = obj.background;
 	localStorage.background = d;
 	keymappings = JSON.parse(obj.keymappings);
-	if (obj.bandaged3 && obj.bandaged3 != "null") {
+	if (obj.bandaged3 && obj.bandaged3 != "null" && cloudCustomWins(obj.bandaged3, localStorage.bandaged3)) {
 		localStorage.bandaged3 = obj.bandaged3;
 		bandaged3 = JSON.parse(localStorage.bandaged3);
 	}
-	if (obj.saveshapemod && obj.saveshapemod != "null") {
+	if (obj.saveshapemod && obj.saveshapemod != "null" && cloudCustomWins(obj.saveshapemod, localStorage.saveshapemod)) {
 		localStorage.saveshapemod = obj.saveshapemod;
 	}
-	if (obj.saveglowmod && obj.saveglowmod != "null") {
+	if (obj.saveglowmod && obj.saveglowmod != "null" && cloudCustomWins(obj.saveglowmod, localStorage.saveglowmod)) {
 		localStorage.saveglowmod = obj.saveglowmod;
 	}
-	if (obj.savecuboidmod && obj.savecuboidmod != "null") {
+	if (obj.savecuboidmod && obj.savecuboidmod != "null" && cloudCustomWins(obj.savecuboidmod, localStorage.savecuboidmod)) {
 		localStorage.savecuboidmod = obj.savecuboidmod;
 	}
 	console.log("d is " + d)
