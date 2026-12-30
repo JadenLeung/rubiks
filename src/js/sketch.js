@@ -1275,13 +1275,13 @@ p.setup = () => {
 		const style = extraStyle || 'border-color: black;';
 		setButton(SHARED_BACK, elementId, 'btn btn-light', style, callback);
 	}
-	
+
 	// Place the back button in different locations
 	const backbuttons = {
-		custom3: cubemode.bind(null, 0),
-		custom5: cubemode.bind(null, 0),
-		customglowback: cubemode.bind(null, 0),
-		customcuboidback: cubemode.bind(null, 0),
+		custom3: saveAndExitCustom,
+		custom5: saveAndExitCustom,
+		customglowback: saveAndExitCustom,
+		customcuboidback: saveAndExitCustom,
 	}
 	Object.keys(backbuttons).forEach(id => {
 		placeBackButton(id, backbuttons[id]);
@@ -4009,6 +4009,12 @@ function inputPressed(move)
 		}
 		multiple(0, true);
 	}
+}
+function saveAndExitCustom() {
+	if (localStorage.username && localStorage.username != "signedout") {
+		saveData(localStorage.username, null, "POST", true);
+	}
+	cubemode(0);
 }
 function Custom()
 {
@@ -10231,6 +10237,10 @@ p.keyPressed = (event) => {
 		}
 		if(document.getElementById("s_instruct").innerHTML.includes("In one game of"))
 			regular();
+		if (custom > 0) {
+			saveAndExitCustom();
+			return;
+		}
 		if(MODE == "moves") {
 			if (getEl("blind").style.display == "block") {
 				regular();
