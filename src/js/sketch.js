@@ -4071,6 +4071,13 @@ function CustomBandage(){
 }
 function CustomGlow() {
 	custom = 2;
+	if (localStorage.saveglowmod) {
+		const saved = JSON.parse(localStorage.saveglowmod);
+		getEl("dim_x").value = saved.dims.x;
+		getEl("dim_y").value = saved.dims.y;
+		getEl("dim_z").value = saved.dims.z;
+		GLOW_SELECT.selected(saved.glow);
+	}
 	setDisplay("none", ["allmodes", "cube", "modarrow", "custom2", "okban", "leftban", "rightban"]);
 	setDisplay("block", ["customglow"]);
 	INPUT.value("Normal");
@@ -4079,16 +4086,23 @@ function CustomGlow() {
 }
 function CustomCuboid() {
 	custom = 3;
-	// Default the face swatches to the current cube's actual colors, matching how
-	// Custom Shape (Custom()) derives its defaults rather than hardcoding.
-	const colormap = {"g":"green","b":"blue","r":"red","y":"yellow","w":"white","o":"orange","m":"magenta","k":"black"};
-	// CUBOID_SEL order: [Top, Left, Front, Right, Bottom, Back].
-	CUBOID_SEL[0].selected(colormap[topColor()]);                        // Top
-	CUBOID_SEL[1].selected(colormap[allcubies[12][3]]);                  // Left
-	CUBOID_SEL[2].selected(colormap[allcubies[16][0]]);                  // Front
-	CUBOID_SEL[3].selected(colormap[opposite[allcubies[12][3]]]);        // Right
-	CUBOID_SEL[4].selected(colormap[opposite[topColor()]]);              // Bottom
-	CUBOID_SEL[5].selected(colormap[opposite[allcubies[16][0]]]);        // Back
+	if (localStorage.savecuboidmod) {
+		const saved = JSON.parse(localStorage.savecuboidmod);
+		getEl("cuboid_dim_x").value = saved.dims.x;
+		getEl("cuboid_dim_y").value = saved.dims.y;
+		getEl("cuboid_dim_z").value = saved.dims.z;
+		for (let i = 0; i < CUBOID_SEL.length; i++) {
+			CUBOID_SEL[i].selected(saved.colors[i]);
+		}
+	} else {
+		const colormap = {"g":"green","b":"blue","r":"red","y":"yellow","w":"white","o":"orange","m":"magenta","k":"black"};
+		CUBOID_SEL[0].selected(colormap[topColor()]);                        // Top
+		CUBOID_SEL[1].selected(colormap[allcubies[12][3]]);                  // Left
+		CUBOID_SEL[2].selected(colormap[allcubies[16][0]]);                  // Front
+		CUBOID_SEL[3].selected(colormap[opposite[allcubies[12][3]]]);        // Right
+		CUBOID_SEL[4].selected(colormap[opposite[topColor()]]);              // Bottom
+		CUBOID_SEL[5].selected(colormap[opposite[allcubies[16][0]]]);        // Back
+	}
 	setDisplay("none", ["allmodes", "cube", "modarrow", "custom2", "okban", "leftban", "rightban"]);
 	setDisplay("block", ["customcuboid"]);
 	INPUT.value("Normal");
@@ -4119,10 +4133,6 @@ function cuboidRandom() {
 function setCustomCuboid() {
 	let cubename = getEl("cuboid_dim_x").value + "x" + getEl("cuboid_dim_y").value + "x" + getEl("cuboid_dim_z").value;
 	switchCuboid(cubename);
-	// Store the chosen face colors exactly as Custom Shape builds DIM[0..5]:
-	// [Top, Left, Front, Right, Bottom, Back] in swatch order. The Cuby applies
-	// these with the same indexing Custom Shape uses, so swatch->face mapping
-	// matches Custom Shape.
 	cuboidColors = [
 		CUBOID_SEL[0].value(), // DIM[0] (Top swatch)
 		CUBOID_SEL[1].value(), // DIM[1] (Left swatch)
@@ -4131,6 +4141,14 @@ function setCustomCuboid() {
 		CUBOID_SEL[4].value(), // DIM[4] (Bottom swatch)
 		CUBOID_SEL[5].value(), // DIM[5] (Back swatch)
 	];
+	localStorage.savecuboidmod = JSON.stringify({
+		dims: {
+			x: getEl("cuboid_dim_x").value,
+			y: getEl("cuboid_dim_y").value,
+			z: getEl("cuboid_dim_z").value,
+		},
+		colors: cuboidColors.slice(),
+	});
 	reSetup();
 }
 function setCustomGlow() {
@@ -4140,6 +4158,14 @@ function setCustomGlow() {
 		CUBENAME = cubename + " " + GLOW_SELECT.value();
 	}
 	getEl("glow_instruct").innerHTML = glow_instruct_obj[GLOW_SELECT.value()];
+	localStorage.saveglowmod = JSON.stringify({
+		dims: {
+			x: getEl("dim_x").value,
+			y: getEl("dim_y").value,
+			z: getEl("dim_z").value,
+		},
+		glow: GLOW_SELECT.value(),
+	});
 	reSetup();
 }
 function Reverse(move)
@@ -7146,6 +7172,15 @@ function setSettings(obj) {
 		localStorage.bandaged3 = obj.bandaged3;
 		bandaged3 = JSON.parse(localStorage.bandaged3);
 	}
+	if (obj.saveshapemod && obj.saveshapemod != "null") {
+		localStorage.saveshapemod = obj.saveshapemod;
+	}
+	if (obj.saveglowmod && obj.saveglowmod != "null") {
+		localStorage.saveglowmod = obj.saveglowmod;
+	}
+	if (obj.savecuboidmod && obj.savecuboidmod != "null") {
+		localStorage.savecuboidmod = obj.savecuboidmod;
+	}
 	console.log("d is " + d)
 	let temp = d.split(' ');
 	setColors(temp[0], temp[1], temp[2], temp.length > 3 ? temp[3] : "#000000");
@@ -8021,6 +8056,9 @@ async function saveData(username, password, method, al) {
 		marathonpll: localStorage.marathonpll ?? -1,
 		marathonoll: localStorage.marathonoll ?? -1,
 		keymappings: localStorage.keymappings,
+		saveshapemod: localStorage.saveshapemod ?? "null",
+		saveglowmod: localStorage.saveglowmod ?? "null",
+		savecuboidmod: localStorage.savecuboidmod ?? "null",
 	};
 	console.log(data);
 	const response = await repeatUntilSuccess(() => putUsers(data, method));
