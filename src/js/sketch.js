@@ -898,22 +898,24 @@ p.setup = () => {
 	CUSTOMSHIFT = p.createCheckbox(" Shape Shift", true);
 	CUSTOMSHIFT.parent("customshift")
 
-	SEL = p.createSelect(); //Top
+	let colors2 = ["blue", "white", "red", "green", "yellow", "orange", "black", "magenta"];
+
+	SEL = createColorSwatches(colors2);  //Top
 	SEL.parent("select1");
 
-	SEL2 = p.createSelect(); //Left
+	SEL2 = createColorSwatches(colors2); //Left
 	SEL2.parent("select2")
 
-	SEL3 = p.createSelect(); //front
+	SEL3 = createColorSwatches(colors2); //front
 	SEL3.parent("select3")
 
-	SEL4 = p.createSelect(); //right
+	SEL4 = createColorSwatches(colors2); //right
 	SEL4.parent("select4")
 
-	SEL5 = p.createSelect(); //bottom
+	SEL5 = createColorSwatches(colors2); //bottom
 	SEL5.parent("select5")
 
-	SEL6 = p.createSelect(); //right
+	SEL6 = createColorSwatches(colors2); //back
 	SEL6.parent("select6")
 
 	INPUT = p.createSelect(); 
@@ -969,16 +971,6 @@ p.setup = () => {
 	COMPETE_INSPECTION.parent("compete_inspection");
 	COMPETE_INSPECTION.checked(true);
 
-	let colors2 = ["blue", "white", "red", "green", "yellow", "orange", "black", "magenta"];
-	for(let i = 0; i < colors2.length; i++)
-	{
-		SEL.option(colors2[i]);
-		SEL2.option(colors2[i]);
-		SEL3.option(colors2[i]);
-		SEL4.option(colors2[i]);
-		SEL5.option(colors2[i]);
-		SEL6.option(colors2[i]);
-	}
 	SEL.selected('blue');
 	SEL2.selected('orange');
 	SEL3.selected('white');
@@ -3562,6 +3554,61 @@ function setCustomShape(initial = false) {
 			change9();
 		});
 	}
+}
+// Color swatch picker: a drop-in replacement for p5's createSelect() for the
+// fixed-palette face colors. Exposes the subset of the p5 Element API the rest
+// of the code uses: value(), selected(name), parent(id), changed(fn).
+// Clicking a swatch selects it and fires the change handler; selected(name)
+// sets the value silently (matching p5, where .selected(v) does not fire .changed).
+function createColorSwatches(colors) {
+	let current = colors[0];
+	let onChange = null;
+	let container = null;
+	const buttons = {};
+
+	function render(parentEl) {
+		container = document.createElement('span');
+		container.className = 'color-swatches';
+		colors.forEach((color) => {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'color-swatch';
+			btn.title = color;
+			btn.setAttribute('aria-label', color);
+			btn.style.backgroundColor = color;
+			btn.addEventListener('click', () => {
+				setSelected(color);
+				if (onChange) onChange();
+			});
+			buttons[color] = btn;
+			container.appendChild(btn);
+		});
+		parentEl.appendChild(container);
+		highlight();
+	}
+
+	function highlight() {
+		colors.forEach((color) => {
+			if (buttons[color])
+				buttons[color].classList.toggle('selected', color === current);
+		});
+	}
+
+	function setSelected(name) {
+		if (colors.indexOf(name) === -1) return;
+		current = name;
+		highlight();
+	}
+
+	return {
+		value() { return current; },
+		selected(name) { if (name !== undefined) setSelected(name); return current; },
+		changed(fn) { onChange = fn; },
+		parent(id) {
+			const el = typeof id === 'string' ? document.getElementById(id) : id;
+			if (el) render(el);
+		},
+	};
 }
 function change9(bigchange = false)
 {

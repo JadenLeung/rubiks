@@ -1053,9 +1053,34 @@ button:hover {
     font-weight: 700;
 }
 
-
-/* The Multiplayer card holds only its title; drop the paragraph's default
-   bottom margin so the top and bottom padding match. */
 #compete_high > p {
     margin-bottom: 0;
+}
+
+
+.color-swatches {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    vertical-align: middle;
+    margin-left: 4px;
+    padding: 4px;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.25);
+}
+.color-swatch {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.color-swatch:hover {
+    transform: scale(1.15);
+}
+.color-swatch.selected {
+    box-shadow: 0 0 0 2px #1b4fd6;
 }
