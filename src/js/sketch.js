@@ -13379,8 +13379,8 @@ function setLayout(){
 	opposite["k"] = "k";
 	
 }
-function getColorByCubyDir(cuby, dir) {
-	if (custom == 3) {
+function getColorByCubyDir(cuby, dir, originalcolor = false) {
+	if (originalcolor) {
 		return CUBE[cuby][dir]?.levels;
 	}
 	return Cuby.getColor((CUBE[cuby]?.savecolors[dir]?.levels ?? CUBE[cuby][dir]?.levels))
@@ -14270,11 +14270,12 @@ function isSolved()
 
 function numSolved(cs = getOuterCubes()) {
 	let numsolved = 0;
+	const originalcolor = custom == 3;
 	DIRARR.forEach((dir) => {
 		const cubies = getCubiesInSide(dir, cs)
 		let colors = new Set()
 		cubies.forEach(cuby => {
-			colors.add(getColorByCubyDir(cuby, dir));
+			colors.add(getColorByCubyDir(cuby, dir, originalcolor));
 		})
 		if (custom != 1) {
 			colors.delete("k");
