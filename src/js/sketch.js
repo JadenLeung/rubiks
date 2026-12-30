@@ -7244,6 +7244,30 @@ function showSpeed()
 function isCuboid(dim) {
 	return String(dim).split('x').length - 1 === 2;
 }
+function isShapeShiftingCuboid(dim) {
+	if (!isCuboid(dim)) {
+		return false
+	}
+	const dims = getCuboidDims(dim);
+	if (dims[1] == dims[0] && dims[2] == dims[0]) {
+		return false;
+	}
+	if (dims[0] == 1 || dims[1] == 1 || dims[2] == 1) {
+		return false;
+	}
+
+	// All odd
+	if ((dims[0] * dims[1] * dims[2]) % 2 == 1) {
+		return true;
+	}
+
+	// All even
+	if (dims.every(x => x % 2 == 0)) {
+		return true;
+	}
+
+	return false;
+}
 function getCuboidDims(dim) {
 	return dim.split("x").map(Number);
 }
@@ -9488,9 +9512,9 @@ function shuffleCube(override = false) {
 	if (DIM == "cuboid") {
 		s = scramble_obj[getCuboidDims(DIM2).reduce((a, b) => Math.max(a, b), 0)];
 	}
-	console.log("S is", s)
 	if (shownCubies().length < 15 && custom == 0) s = 10;
-	console.log("s is", s)
+
+
 	for(let i = 0; i < s; i++)
 	{
 		let mid = Math.floor(SIZE / 2);
@@ -9539,7 +9563,7 @@ function shuffleCube(override = false) {
 				arr.push(rnd);
 				total += rnd + "2 ";
 			} else if(doubly || ((SCRAM.value() == "3x3x2" 
-			|| ((["2x2x4", "3x3x5"].includes(DIM) || (custom == 1 && SIZE > 3 && CUSTOMSHIFT.checked())) && i < 15))
+			|| ((isShapeShiftingCuboid(DIM) || isShapeShiftingCuboid(DIM2) || (custom == 1 && SIZE > 3 && CUSTOMSHIFT.checked())) && i < 15))
 			 && !singleTurnDir(rnd)))
 			{
 				console.log("HEREEEE")
@@ -10246,7 +10270,7 @@ p.keyPressed = (event) => {
 		return;
 	}
 	if(p.keyCode == 16){ //shift
-		console.log(solvedata);
+		console.log(DIM, DIM2, DIM3, DIM4);
 		// socket.emit("debug");
 	}
 	if(p.keyCode == 9){ //tab
