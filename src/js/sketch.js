@@ -5,6 +5,7 @@ import {weeklyscrambles} from '../data/weekly.js'
 import {patterndata} from '../data/pattern.js'
 import { getMove } from '../data/notation.js';
 import {DIMS_OBJ} from '../data/dims.js';
+import { CATEGORIES } from '../data/categories.js';
 import { constkeymappings } from '../data/keymap.js';
 import {modeData, getUserData, putUsers, hasUser, putSuggestion} from "./backend.js";
 import { createCustomDialog } from '../components/GameDialog.js';
@@ -3442,13 +3443,12 @@ function change19(){
 }
 function switchCube(cubename, keepBandaged = false) {
 	cuboidColors = null;
-	const prevbandaged = structuredClone(bandaged);
 	CUBEMAP[cubename]();
 	CUBENAME = cubename;
 	PRACTICE_SEL.value(cubename);
 
-	if (keepBandaged) {
-		bandaged = structuredClone(prevbandaged);
+	if (keepBandaged || CATEGORIES.bandaged.includes(cubename)) {
+		return;
 	} else {
 		bandaged = [];
 	}
