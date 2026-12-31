@@ -2570,6 +2570,16 @@ function singleTurnDir(move) {
 	}
 	let parity = dimarr.reduce((x, y) => x + y, 0);
 	let badindex = dimarr.findIndex(x => x % 2 == parity % 2);
+
+	if (dimarr.every(x => x == dimarr[0])) {
+		// e.g. 3x3x3, 4x4x4
+		badindex = 0;
+	} else if (dimarr.every(x => x % 2 == dimarr[0] % 2)) {
+		// Same parity for all, e.g. 3x3x5
+		const sortedArr = dimarr.slice().sort((a, b) => a - b);
+		const mode = sortedArr[1];
+		badindex = dimarr.findIndex(x => x != mode);
+	}
 	let mid = mids[SIZE];
 	let checkmove;
 	if (dimarr.filter(x => x == 1).length >= 2) {
