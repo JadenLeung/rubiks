@@ -10683,7 +10683,8 @@ function multiple(nb, timed, use = "default") {
 			multiple(nb + 1, timed, use)
 			return;
 		}
-		const move = adjustMove(arr[nb])
+		const move = adjustMove(arr[nb]);
+		console.log("Adjusted move is", move)
 		if (move !== false) {
 			arr[nb] = move;
 		} else {
@@ -14277,7 +14278,7 @@ function isRectangle(cubies) { // assume flat line
 		}
 	})
 	let dimension = (+(maxx != minx) + +(maxy != miny) + +(maxz != minz))
-	if (dimension == 1) {
+	if (dimension <= 1) {
 		return true;
 	}
 	return corners == 4;
