@@ -10468,7 +10468,7 @@ p.keyPressed = (event) => {
 			if((p.keyIsDown(p.SHIFT) && INPUT.value() == "Normal" && !keyMoveMap.shifted[p.key.toLowerCase()]) || (INPUT.value() == "Double Turns" && !rotations.includes(arr[0]))) {
 				arr.push(arr[0]);
 			}
-			if(INPUT.value() == "3x3x2" && (p.keyIsDown(p.SHIFT) || !singleTurnDir(arr[0][0]))) {
+			if(INPUT.value() == "3x3x2" && ((p.keyIsDown(p.SHIFT) && !keyMoveMap.shifted[p.key.toLowerCase()]) || !singleTurnDir(arr[0][0]))) {
 				arr.push(arr[0]);
 			}			
 			if(INPUT.value() == "Gearcube") {
