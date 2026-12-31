@@ -8142,7 +8142,7 @@ async function saveData(username, password, method, al) {
 		savecuboidmod: localStorage.savecuboidmod ?? "null",
 	};
 	console.log(data);
-	const response = await repeatUntilSuccess(() => putUsers(data, method));
+	const response = await repeatUntilSuccess(() => putUsers(data, method), { offline: "wait" });
 	if (response.error) {
 		alert("Invalid token, signing out");
 		getEl("logindesc").innerHTML = "";
@@ -8155,13 +8155,28 @@ async function saveData(username, password, method, al) {
 }
 
 
-  async function repeatUntilSuccess(callFunction){
+  // offline option:
+  //   "wait"  -> pause retries while offline, resume automatically when back online (used by saveData)
+  //   "abort" -> stop immediately when offline, resolving with { offlineAborted: true } (used by loadData)
+  //   undefined/other -> ignore connectivity (original behavior)
+  async function repeatUntilSuccess(callFunction, { offline } = {}){
 	let obj = null;
 	let time = -100;
 	return new Promise((resolve, reject) => {
 		const intervalId = setInterval(async () => {
 			time += 100;
 			if (obj == null && time % 5000 == 0) {
+				if (!navigator.onLine) {
+					if (offline === "abort") {
+						clearInterval(intervalId);
+						resolve({ offlineAborted: true });
+						return;
+					}
+					if (offline === "wait") {
+						// Skip this attempt; try again next tick once online.
+						return;
+					}
+				}
 				console.log("Call #" + (time / 5000 + 1));
 				obj = await callFunction();
 			} else if (obj != null){
@@ -8229,7 +8244,17 @@ async function loadData(times, userdata, showText=true) {
 	}
 	if (!userdata) {
 		console.log("Self Load")
-		userdata = await repeatUntilSuccess(() => getUserData(localStorage.username));
+		if (!navigator.onLine) {
+			document.getElementById("logindesc").innerHTML = "";
+			alert("You are offline. Can't load data right now.");
+			return;
+		}
+		userdata = await repeatUntilSuccess(() => getUserData(localStorage.username), { offline: "abort" });
+		if (userdata && userdata.offlineAborted) {
+			document.getElementById("logindesc").innerHTML = "";
+			alert("You went offline. Stopped loading data.");
+			return;
+		}
 	}
 	if (userdata.error) {
 		alert("Invalid token, signing out");
