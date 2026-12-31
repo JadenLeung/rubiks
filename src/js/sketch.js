@@ -7161,16 +7161,12 @@ function movesmode()
 	VOLUME.position(cnv_div.offsetWidth-(document.getElementById("settings").style.display == "none"? 60 : 130), 5);
 	modeData("moves");
 }
-// Persist a customization blob to localStorage, stamping it with the current
-// time. The `modified` field lets loadData()/setSettings() keep whichever copy
-// (local or cloud) was changed most recently.
+
 function saveCustomMod(key, payload) {
 	payload.modified = Date.now();
 	localStorage[key] = JSON.stringify(payload);
 }
 
-// Parse a stored customization blob and return its `modified` timestamp, or 0
-// if missing/unparseable (treated as oldest so a timestamped copy always wins).
 function customModTime(raw) {
 	if (!raw || raw == "null") return 0;
 	try {
@@ -8246,7 +8242,9 @@ async function loadData(times, userdata, showText=true) {
 		console.log("Self Load")
 		if (!navigator.onLine) {
 			document.getElementById("logindesc").innerHTML = "";
-			alert("You are offline. Can't load data right now.");
+			if (showText) {
+				alert("You are offline. Can't load data right now.");
+			}
 			return;
 		}
 		userdata = await repeatUntilSuccess(() => getUserData(localStorage.username), { offline: "abort" });
