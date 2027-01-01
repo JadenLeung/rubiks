@@ -6855,13 +6855,13 @@ function fullScreen(isfull) {
 		document.getElementById("cnv_div").className = "col-12 noselect";
 		document.getElementById("right").style.display = "none";
 		document.getElementById("left").style.display = "none";
-		setDisplay("none", ["banner"]);
+		setDisplay("none", ["banner", "old_site_link"]);
 		FULLSCREEN.class("bi bi-fullscreen-exit");
 	} else {
 		document.getElementById("cnv_div").className = "col-xl-6 noselect";
 		document.getElementById("left").style.display = "block";
 		document.getElementById("right").style.display = "block";
-		setDisplay("block", ["banner"]);
+		setDisplay("block", ["banner", "old_site_link"]);
 		FULLSCREEN.class("bi bi-arrows-fullscreen");
 	}
 	fullscreen = isfull;
@@ -6873,13 +6873,13 @@ function halfScreen(isfull) {
 		document.getElementById("cnv_div").className = "col-xl-8 noselect";
 		document.getElementById("right").className = "col-xl-4 noselect";
 		document.getElementById("left").style.display = "none";
-		setDisplay("none", ["banner"]);
+		setDisplay("none", ["banner", "old_site_link"]);
 		FULLSCREEN.class("bi bi-fullscreen-exit");
 	} else {
 		document.getElementById("cnv_div").className = "col-xl-6 noselect";
 		document.getElementById("left").className = "col-xl-2 noselect";
 		document.getElementById("right").className = "col-xl-4 noselect";
-		setDisplay("block", ["banner"]);
+		setDisplay("block", ["banner", "old_site_link"]);
 		setDisplay("block", ["right", "left"])
 		FULLSCREEN.class("bi bi-arrows-fullscreen");
 	}
