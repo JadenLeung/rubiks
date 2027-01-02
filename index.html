@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>The Virtual Cube - Online Rubik's Cube + Solver</title>
+    <title>The Virtual Cube — Free Online Rubik's Cube Simulator &amp; Solver</title>
 	<!--script src = "https://cdn.jsdelivr.net/npm/p5@1.4.1/lib/p5.js"></script-->   
     <!--script src = "https://cdn.jsdelivr.net/npm/p5@1.4.2/lib/p5.min.js"></script-->
 	<script src="vendor/socket.io.min.js"></script>
@@ -17,6 +17,52 @@
     <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
+	<!-- SEO -->
+	<meta name="description" content="The Virtual Cube is a free online Rubik's Cube simulator with a CFOP auto-solver and solve stats. Practice 25+ cubes (2x2 to big cubes, shape mods and bandages), drill F2L/OLL/PLL algorithms, race friends in multiplayer, and scan your real cube with the webcam.">
+	<meta name="keywords" content="virtual rubik's cube, online rubik's cube, rubik's cube solver, rubik's cube simulator, OLL trainer, PLL trainer, CFOP, speedcubing, 2x2, 3x3, shape mod, bandage cube">
+	<meta name="author" content="Jaden Leung">
+	<meta name="robots" content="index, follow, max-image-preview:large">
+	<link rel="canonical" href="https://virtual-cube.net/">
+	<meta name="theme-color" content="#0a1970">
+
+	<!-- Open Graph -->
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="The Virtual Cube">
+	<meta property="og:title" content="The Virtual Cube — Free Online Rubik's Cube Simulator & Solver">
+	<meta property="og:description" content="Free online Rubik's Cube simulator with a CFOP auto-solver, F2L/OLL/PLL trainers, 25+ cubes, and multiplayer battles.">
+	<meta property="og:url" content="https://virtual-cube.net/">
+	<meta property="og:image" content="https://virtual-cube.net/images/General/3x3.png">
+	<meta property="og:image:alt" content="A 3x3 Rubik's Cube rendered in The Virtual Cube">
+
+	<!-- Twitter Card -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="The Virtual Cube — Free Online Rubik's Cube Simulator & Solver">
+	<meta name="twitter:description" content="Free online Rubik's Cube simulator with a CFOP auto-solver, F2L/OLL/PLL trainers, 25+ cubes, and multiplayer battles.">
+	<meta name="twitter:image" content="https://virtual-cube.net/images/General/3x3.png">
+
+	<!-- Structured data -->
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "WebApplication",
+		"name": "The Virtual Cube",
+		"url": "https://virtual-cube.net/",
+		"description": "A free online Rubik's Cube simulator with a CFOP auto-solver, solve stats, OLL/PLL trainers, 25+ cubes, multiplayer battles and a webcam solver for real cubes.",
+		"applicationCategory": "GameApplication",
+		"operatingSystem": "Web browser",
+		"browserRequirements": "Requires JavaScript and WebGL",
+		"author": {
+			"@type": "Person",
+			"name": "Jaden Leung"
+		},
+		"offers": {
+			"@type": "Offer",
+			"price": "0",
+			"priceCurrency": "USD"
+		}
+	}
+	</script>
+
 	<link href="vendor/gf-orbitron.css" rel="stylesheet">
 	<link rel="stylesheet" href="vendor/choices.min.css">
     <script src="vendor/choices.min.js"></script>
@@ -24,7 +70,6 @@
     <link href="vendor/bootstrap-icons.css" rel="stylesheet" />
 	<link href="vendor/bootstrap.min.css" rel="stylesheet">
 	<link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-    <meta charset="utf-8">
 	<link rel="stylesheet" href="styles.css">
 	<style>
 		/* Hide number input spinners */
@@ -54,6 +99,7 @@
 	</script>
 </head>
  <body oncontextmenu="return false">
+	<h1 class="visually-hidden-seo">The Virtual Cube — free online Rubik's Cube simulator, solver and trainer</h1>
 	<!--h1 style = "text-align: center;">Virtual Cubing</h1-->
 	<nav class = "noselect" id = "banner" aria-label="Main">
 		<div class = "nav-inner">
